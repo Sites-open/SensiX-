@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Sensibilidade - Free Fire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0d14;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(255, 85, 0, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(220, 38, 38, 0.10), transparent 35%);
+            color: #f3f4f6;
+        }
+        .font-game {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .neon-border {
+            box-shadow: 0 0 20px rgba(255, 85, 0, 0.25);
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(255, 85, 0, 0.55);
+        }
+        .bar-transition {
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-12 px-4 sm:px-6">
+
+    <!-- Container Principal -->
+    <div class="w-full max-w-2xl mt-6 space-y-6">
+
+        <!-- Banner 1: Logo -->
+        <header class="w-full rounded-2xl bg-gradient-to-r from-[#171923] via-[#1f1618] to-[#171923] border border-orange-500/30 p-6 flex flex-col items-center justify-center text-center neon-border relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,85,0,0.18),transparent_65%)] pointer-events-none"></div>
+            <!-- Logo SVG Gamer -->
+            <div class="flex items-center gap-3 z-10">
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 text-orange-500 drop-shadow-[0_0_12px_rgba(255,85,0,0.8)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="3.5"/>
+                    <circle cx="32" cy="32" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="3"/>
+                    <path d="M32 2V14M32 50V62M2 32H14M50 32H62" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <div class="text-left">
+                    <h1 class="font-game text-2xl sm:text-4xl font-black tracking-wider text-white">
+                        SENSI <span class="text-orange-500">FF</span> PRO
+                    </h1>
+                    <p class="text-[11px] sm:text-xs uppercase tracking-[0.25em] text-orange-300/80 font-semibold">
+                        Free Fire Headshot Config
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Banner 2: Chamada -->
+        <section class="w-full rounded-2xl bg-gradient-to-r from-orange-600 to-red-600 p-4 sm:p-5 text-center shadow-lg border border-orange-400/40">
+            <p class="text-sm sm:text-base font-bold text-white tracking-wide">
+                Procure sua melhor sensi aqui e gere uma sensi própria para você.
+            </p>
+        </section>
+
+        <!-- Barra de Login do Usuário (Apenas Nome) -->
+        <section class="w-full rounded-2xl bg-[#131620] border border-gray-800 p-4 sm:p-5 shadow-xl">
+            <div id="login-form-box" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="flex-1">
+                    <label for="username-input" class="sr-only">Seu nome de jogador</label>
+                    <input type="text" id="username-input" placeholder="Digite seu nome para salvar suas sensis..." maxlength="24"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#0d1017] border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-orange-500 transition-colors">
+                </div>
+                <button type="button" onclick="loginUser()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm transition-all cursor-pointer whitespace-nowrap">
+                    Entrar
+                </button>
+            </div>
+            <div id="logged-user-box" class="hidden flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 font-game font-bold text-sm" id="user-avatar">
+                        J
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Jogador Logado</p>
+                        <p id="logged-username" class="text-sm font-bold text-white">Jogador</p>
+                    </div>
+                </div>
+                <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 text-xs font-semibold transition-all cursor-pointer">
+                    Trocar / Sair
+                </button>
+            </div>
+        </section>
+
+        <!-- Painel de Configuração -->
+        <main class="w-full rounded-2xl bg-[#131620] border border-gray-800 p-5 sm:p-7 space-y-6 shadow-2xl">
+
+            <!-- Seletor de Dispositivo -->
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    1. Escolha seu dispositivo
+                </label>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <button type="button" id="btn-android" onclick="selectDevice('android')" class="device-btn p-3 sm:p-4 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-1.5">
+                        <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                        Android
+                    </button>
+                    <button type="button" id="btn-ios" onclick="selectDevice('ios')" class="device-btn p-3 sm:p-4 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-1.5">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="6" y="2" width="12" height="20" rx="3" ry="3"></rect>
+                            <line x1="10" y1="5" x2="14" y2="5"></line>
+                        </svg>
+                        iPhone (iOS)
+                    </button>
+                    <button type="button" id="btn-emulator" onclick="selectDevice('emulator')" class="device-btn p-3 sm:p-4 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-1.5">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        Emulador (PC)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seletor de Nível -->
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    2. Nível de sensibilidade
+                </label>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <button type="button" id="btn-alta" onclick="selectLevel('alta')" class="level-btn p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center">
+                        <div class="font-bold">Alta</div>
+                        <div class="text-[11px] text-orange-300 mt-0.5">150 a 200</div>
+                    </button>
+                    <button type="button" id="btn-media" onclick="selectLevel('media')" class="level-btn p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center">
+                        <div class="font-bold">Média</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">100 a 150</div>
+                    </button>
+                    <button type="button" id="btn-baixa" onclick="selectLevel('baixa')" class="level-btn p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center">
+                        <div class="font-bold">Baixa</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">60 a 130</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botão Gerar -->
+            <button type="button" onclick="generateSensitivity()" class="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white font-game font-bold text-sm sm:text-base tracking-widest uppercase transition-all btn-glow active:scale-[0.98] cursor-pointer">
+                Gerar Minha Sensi
+            </button>
+
+            <!-- Área de Resultados -->
+            <div id="result-box" class="hidden pt-4 border-t border-gray-800 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-game text-base sm:text-lg font-bold text-orange-400 tracking-wide">
+                        Sua Configuração
+                    </h2>
+                    <span id="result-badge" class="text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">
+                        Android • Alta
+                    </span>
+                </div>
+
+                <!-- Card Especial (DPI / Cursor Móvel / Mouse) -->
+                <div class="rounded-xl bg-[#0d1017] border border-orange-500/30 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <p id="special-label" class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                            DPI Recomendada
+                        </p>
+                        <p id="special-desc" class="text-xs text-gray-500 mt-0.5">
+                            Configure nas opções do desenvolvedor do seu celular.
+                        </p>
+                    </div>
+                    <span id="special-value" class="font-game text-lg sm:text-xl font-black text-white">
+                        600
+                    </span>
+                </div>
+
+                <!-- Card Extra Exclusivo para Emulador (DPI do Emulador + Ajuste 88080) -->
+                <div id="emulator-extra-box" class="hidden rounded-xl bg-gradient-to-r from-orange-950/40 to-red-950/40 border border-orange-500/40 p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-orange-500/20 pb-2">
+                        <span class="text-xs uppercase tracking-wider text-orange-300 font-bold">
+                            Configuração do Emulador (BlueStacks / MSI)
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="rounded-lg bg-[#0d1017] p-3 border border-gray-800">
+                            <p class="text-[11px] uppercase text-gray-400 font-semibold">DPI do Emulador</p>
+                            <p id="emulator-dpi-value" class="font-game text-xl font-black text-white mt-1">240</p>
+                        </div>
+                        <div class="rounded-lg bg-[#0d1017] p-3 border border-gray-800">
+                            <p class="text-[11px] uppercase text-gray-400 font-semibold">Ajuste (Tweaks)</p>
+                            <p id="emulator-ajuste-value" class="font-game text-xl font-black text-orange-400 mt-1">88080</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barras de Sensibilidade no Jogo -->
+                <div class="space-y-4">
+                    <!-- Geral -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Geral</span>
+                            <span id="val-geral" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="bar-geral" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Red Dot -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Ponto Vermelho (Red Dot)</span>
+                            <span id="val-reddot" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="bar-reddot" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mira 2x -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Mira 2x</span>
+                            <span id="val-2x" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="bar-2x" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botão Copiar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" id="like-current-btn" onclick="toggleLikeCurrent()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg id="like-current-icon" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        <span id="like-current-text">Gostei</span>
+                    </button>
+                    <button type="button" onclick="copySensitivity()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <span id="copy-btn-text">Copiar Sensi</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Painel 2: Sensibilidade por Aparelho Específico (iPhone, Samsung Linha A e S) -->
+        <section class="w-full rounded-2xl bg-[#131620] border border-orange-500/40 p-5 sm:p-7 space-y-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-800 pb-4">
+                <div>
+                    <h2 class="font-game text-base sm:text-lg font-bold text-white tracking-wide flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+                        Sensi por Aparelho Específico
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Escolha o modelo exato do seu iPhone ou Samsung (Linha A e S).
+                    </p>
+                </div>
+                <span class="text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 w-fit">
+                    iOS • Linha A • Linha S • Emulador
+                </span>
+            </div>
+
+            <!-- 1. Escolha da Marca / Linha -->
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    1. Escolha a marca ou linha
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                    <button type="button" id="spec-brand-iphone" onclick="selectSpecBrand('iphone')" class="p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        iPhone
+                    </button>
+                    <button type="button" id="spec-brand-samsung-a" onclick="selectSpecBrand('samsung-a')" class="p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        Samsung A
+                    </button>
+                    <button type="button" id="spec-brand-samsung-s" onclick="selectSpecBrand('samsung-s')" class="p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        Samsung S
+                    </button>
+                    <button type="button" id="spec-brand-emulator" onclick="selectSpecBrand('emulator')" class="p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        Emulador
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Escolha do Modelo Específico -->
+            <div>
+                <label id="spec-model-label" for="spec-model-select" class="block text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                    2. Selecione o modelo do celular
+                </label>
+                <select id="spec-model-select" class="w-full px-4 py-3.5 rounded-xl bg-[#0d1017] border border-gray-700 text-white text-sm font-medium focus:outline-none focus:border-orange-500 transition-colors cursor-pointer">
+                </select>
+            </div>
+
+            <!-- 3. Nível de sensibilidade (Aparelho Específico) -->
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    3. Nível de sensibilidade
+                </label>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <button type="button" id="spec-lvl-alta" onclick="selectSpecLevel('alta')" class="p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        <div class="font-bold">Alta</div>
+                        <div class="text-[11px] text-orange-300 mt-0.5">150 a 200</div>
+                    </button>
+                    <button type="button" id="spec-lvl-media" onclick="selectSpecLevel('media')" class="p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        <div class="font-bold">Média</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">100 a 150</div>
+                    </button>
+                    <button type="button" id="spec-lvl-baixa" onclick="selectSpecLevel('baixa')" class="p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer">
+                        <div class="font-bold">Baixa</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">60 a 130</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botão Gerar (Aparelho Específico) -->
+            <button type="button" onclick="generateSpecSensitivity()" class="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white font-game font-bold text-sm sm:text-base tracking-widest uppercase transition-all btn-glow active:scale-[0.98] cursor-pointer">
+                Gerar Sensi do Modelo
+            </button>
+
+            <!-- Resultado do Aparelho Específico -->
+            <div id="spec-result-box" class="hidden pt-4 border-t border-gray-800 space-y-5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-game text-sm sm:text-base font-bold text-orange-400 tracking-wide">
+                        Configuração do Modelo
+                    </h3>
+                    <span id="spec-result-badge" class="text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">
+                        Modelo • Alta
+                    </span>
+                </div>
+
+                <!-- Card Especial (DPI ou Cursor Móvel + Ciclos) -->
+                <div class="rounded-xl bg-[#0d1017] border border-orange-500/30 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <p id="spec-special-label" class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                            Configuração Recomendada
+                        </p>
+                        <p id="spec-special-desc" class="text-xs text-gray-500 mt-0.5">
+                            Ajuste otimizado para o tamanho de tela e resposta do seu aparelho.
+                        </p>
+                    </div>
+                    <span id="spec-special-value" class="font-game text-base sm:text-lg font-black text-white">
+                        600 DPI
+                    </span>
+                </div>
+
+                <!-- Card Extra Exclusivo para Emulador no Painel 2 -->
+                <div id="spec-emulator-extra-box" class="hidden rounded-xl bg-gradient-to-r from-orange-950/40 to-red-950/40 border border-orange-500/40 p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-orange-500/20 pb-2">
+                        <span id="spec-emulator-extra-title" class="text-xs uppercase tracking-wider text-orange-300 font-bold">
+                            Configuração do Emulador
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="rounded-lg bg-[#0d1017] p-3 border border-gray-800">
+                            <p class="text-[11px] uppercase text-gray-400 font-semibold">DPI do Emulador</p>
+                            <p id="spec-emulator-dpi-value" class="font-game text-xl font-black text-white mt-1">240</p>
+                        </div>
+                        <div class="rounded-lg bg-[#0d1017] p-3 border border-gray-800">
+                            <p class="text-[11px] uppercase text-gray-400 font-semibold">Ajuste (Tweaks)</p>
+                            <p id="spec-emulator-ajuste-value" class="font-game text-xl font-black text-orange-400 mt-1">88080</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barras de Sensibilidade -->
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Geral</span>
+                            <span id="spec-val-geral" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="spec-bar-geral" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Ponto Vermelho (Red Dot)</span>
+                            <span id="spec-val-reddot" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="spec-bar-reddot" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-gray-200">Mira 2x</span>
+                            <span id="spec-val-2x" class="font-game text-orange-400">0</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+                            <div id="spec-bar-2x" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500 bar-transition" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões Gostei e Copiar (Aparelho Específico) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" id="spec-like-btn" onclick="toggleLikeSpecCurrent()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg id="spec-like-icon" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        <span id="spec-like-text">Gostei</span>
+                    </button>
+                    <button type="button" onclick="copySpecSensitivity()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <span>Copiar Sensi</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Histórico e Favoritas (Gostei) -->
+        <section class="w-full rounded-2xl bg-[#131620] border border-gray-800 p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                <div class="flex gap-2">
+                    <button type="button" id="tab-history" onclick="switchHistoryTab('history')" class="px-4 py-2 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                        Histórico (<span id="count-history">0</span>)
+                    </button>
+                    <button type="button" id="tab-liked" onclick="switchHistoryTab('liked')" class="px-4 py-2 rounded-xl bg-gray-800/50 border border-gray-700 text-gray-400 hover:text-white text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                        Gostei (<span id="count-liked">0</span>)
+                    </button>
+                </div>
+                <button type="button" id="btn-clear-tab" onclick="clearCurrentTab()" class="text-[11px] sm:text-xs text-red-400 hover:text-red-300 font-semibold transition-colors cursor-pointer">
+                    Limpar tudo
+                </button>
+            </div>
+
+            <div id="history-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                <p class="text-center text-gray-500 text-sm py-6">
+                    Faça login com seu nome e gere uma sensi para ver seu histórico aqui.
+                </p>
+            </div>
+        </section>
+
+        <!-- Toast de Mensagem -->
+        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-green-600 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+            Sensibilidade copiada com sucesso!
+        </div>
+    </div>
+
+    <script>
+        let currentDevice = 'android';
+        let currentLevel = 'alta';
+        let lastGenerated = null;
+        let currentUser = null;
+        let activeTab = 'history';
+        let specBrand = 'iphone';
+        let specLevel = 'alta';
+        let lastSpecGenerated = null;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-xl opacity-100 pointer-events-none transition-opacity duration-300 z-50`;
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function getStorageKey(username) {
+            return 'sensi_ff_data_' + username.trim().toLowerCase();
+        }
+
+        function loadUserData(username) {
+            try {
+                const raw = localStorage.getItem(getStorageKey(username));
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        history: Array.isArray(parsed.history) ? parsed.history : [],
+                        liked: Array.isArray(parsed.liked) ? parsed.liked : []
+                    };
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            return { history: [], liked: [] };
+        }
+
+        function saveUserData(username, data) {
+            try {
+                localStorage.setItem(getStorageKey(username), JSON.stringify(data));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function updateLoginUI() {
+            const formBox = document.getElementById('login-form-box');
+            const loggedBox = document.getElementById('logged-user-box');
+            const nameEl = document.getElementById('logged-username');
+            const avatarEl = document.getElementById('user-avatar');
+            if (!formBox || !loggedBox) return;
+            if (currentUser) {
+                formBox.classList.add('hidden');
+                loggedBox.classList.remove('hidden');
+                if (nameEl) nameEl.textContent = currentUser;
+                if (avatarEl) avatarEl.textContent = currentUser.charAt(0).toUpperCase();
+            } else {
+                formBox.classList.remove('hidden');
+                loggedBox.classList.add('hidden');
+            }
+            updateLikeCurrentButton();
+            updateLikeSpecButton();
+        }
+
+        function loginUser() {
+            const input = document.getElementById('username-input');
+            if (!input) return;
+            const name = input.value.trim();
+            if (!name) {
+                showToast('Digite seu nome para entrar!', true);
+                input.focus();
+                return;
+            }
+            currentUser = name;
+            localStorage.setItem('sensi_ff_current_user', currentUser);
+            input.value = '';
+            updateLoginUI();
+            renderHistory();
+            showToast(`Bem-vindo, ${currentUser}!`);
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('sensi_ff_current_user');
+            updateLoginUI();
+            renderHistory();
+            showToast('Você saiu da conta.');
+        }
+
+        function selectDevice(device) {
+            currentDevice = device;
+            ['android', 'ios', 'emulator'].forEach(d => {
+                const btn = document.getElementById('btn-' + d);
+                if (!btn) return;
+                const svg = btn.querySelector('svg');
+                if (d === device) {
+                    btn.className = 'device-btn p-3 sm:p-4 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-1.5';
+                    if (svg) svg.setAttribute('class', 'w-6 h-6 text-orange-400');
+                } else {
+                    btn.className = 'device-btn p-3 sm:p-4 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-1.5';
+                    if (svg) svg.setAttribute('class', 'w-6 h-6 text-gray-400');
+                }
+            });
+        }
+
+        function selectLevel(level) {
+            currentLevel = level;
+            ['alta', 'media', 'baixa'].forEach(l => {
+                const btn = document.getElementById('btn-' + l);
+                if (!btn) return;
+                const sub = btn.querySelector('div:last-child');
+                if (l === level) {
+                    btn.className = 'level-btn p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center';
+                    if (sub) sub.className = 'text-[11px] text-orange-300 mt-0.5';
+                } else {
+                    btn.className = 'level-btn p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center';
+                    if (sub) sub.className = 'text-[11px] text-gray-400 mt-0.5';
+                }
+            });
+        }
+
+        function updateLikeCurrentButton() {
+            const btn = document.getElementById('like-current-btn');
+            const icon = document.getElementById('like-current-icon');
+            const text = document.getElementById('like-current-text');
+            if (!btn || !lastGenerated || !currentUser) {
+                if (btn) {
+                    btn.className = 'w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                    if (icon) {
+                        icon.setAttribute('fill', 'none');
+                        icon.setAttribute('class', 'w-4 h-4 text-gray-400');
+                    }
+                    if (text) text.textContent = 'Gostei';
+                }
+                return;
+            }
+            const data = loadUserData(currentUser);
+            const isLiked = data.liked.some(item => item.id === lastGenerated.id);
+            if (isLiked) {
+                btn.className = 'w-full py-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                if (icon) {
+                    icon.setAttribute('fill', 'currentColor');
+                    icon.setAttribute('class', 'w-4 h-4 text-red-500');
+                }
+                if (text) text.textContent = 'Salvo em Gostei';
+            } else {
+                btn.className = 'w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                if (icon) {
+                    icon.setAttribute('fill', 'none');
+                    icon.setAttribute('class', 'w-4 h-4 text-gray-400');
+                }
+                if (text) text.textContent = 'Gostei';
+            }
+        }
+
+        function toggleLikeCurrent() {
+            if (!lastGenerated) return;
+            if (!currentUser) {
+                showToast('Faça login com seu nome para salvar em Gostei!', true);
+                const input = document.getElementById('username-input');
+                if (input) input.focus();
+                return;
+            }
+            toggleLikeById(lastGenerated.id);
+            updateLikeCurrentButton();
+        }
+
+        function toggleLikeById(id) {
+            if (!currentUser) return;
+            const data = loadUserData(currentUser);
+            const likedIdx = data.liked.findIndex(item => item.id === id);
+            if (likedIdx !== -1) {
+                data.liked.splice(likedIdx, 1);
+                showToast('Removido de Gostei.');
+            } else {
+                const found = data.history.find(item => item.id === id)
+                    || (lastGenerated && lastGenerated.id === id ? lastGenerated : null)
+                    || (lastSpecGenerated && lastSpecGenerated.id === id ? lastSpecGenerated : null);
+                if (found) {
+                    data.liked.unshift(found);
+                    showToast('Salvo na aba Gostei!');
+                }
+            }
+            saveUserData(currentUser, data);
+            renderHistory();
+            updateLikeCurrentButton();
+            updateLikeSpecButton();
+        }
+
+        function removeHistoryItem(id, listType) {
+            if (!currentUser) return;
+            const data = loadUserData(currentUser);
+            if (listType === 'history') {
+                data.history = data.history.filter(item => item.id !== id);
+            } else {
+                data.liked = data.liked.filter(item => item.id !== id);
+            }
+            saveUserData(currentUser, data);
+            renderHistory();
+            updateLikeCurrentButton();
+            updateLikeSpecButton();
+            showToast('Item removido.');
+        }
+
+        function switchHistoryTab(tab) {
+            activeTab = tab;
+            const tabHist = document.getElementById('tab-history');
+            const tabLiked = document.getElementById('tab-liked');
+            if (tab === 'history') {
+                tabHist.className = 'px-4 py-2 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs sm:text-sm font-bold transition-all cursor-pointer';
+                tabLiked.className = 'px-4 py-2 rounded-xl bg-gray-800/50 border border-gray-700 text-gray-400 hover:text-white text-xs sm:text-sm font-bold transition-all cursor-pointer';
+            } else {
+                tabLiked.className = 'px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs sm:text-sm font-bold transition-all cursor-pointer';
+                tabHist.className = 'px-4 py-2 rounded-xl bg-gray-800/50 border border-gray-700 text-gray-400 hover:text-white text-xs sm:text-sm font-bold transition-all cursor-pointer';
+            }
+            renderHistory();
+        }
+
+        function clearCurrentTab() {
+            if (!currentUser) return;
+            const data = loadUserData(currentUser);
+            if (activeTab === 'history') {
+                data.history = [];
+                showToast('Histórico limpo.');
+            } else {
+                data.liked = [];
+                showToast('Lista de Gostei limpa.');
+            }
+            saveUserData(currentUser, data);
+            renderHistory();
+            updateLikeCurrentButton();
+            updateLikeSpecButton();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const countHist = document.getElementById('count-history');
+            const countLiked = document.getElementById('count-liked');
+            if (!listEl) return;
+
+            if (!currentUser) {
+                if (countHist) countHist.textContent = '0';
+                if (countLiked) countLiked.textContent = '0';
+                listEl.innerHTML = `<p class="text-center text-gray-500 text-sm py-6">Faça login com seu nome e gere uma sensi para ver seu histórico aqui.</p>`;
+                return;
+            }
+
+            const data = loadUserData(currentUser);
+            if (countHist) countHist.textContent = String(data.history.length);
+            if (countLiked) countLiked.textContent = String(data.liked.length);
+
+            const items = activeTab === 'history' ? data.history : data.liked;
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-gray-500 text-sm py-6">${activeTab === 'history' ? 'Nenhuma sensibilidade gerada ainda.' : 'Você ainda não marcou nenhuma sensi com Gostei.'}</p>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(item => {
+                const isLiked = data.liked.some(l => l.id === item.id);
+                const emuExtra = item.deviceKey === 'emulator' && item.emulatorDpi
+                    ? `<div class="text-[11px] text-orange-300 mt-1">DPI Emulador: <span class="font-bold text-white">${item.emulatorDpi}</span> • Ajuste: <span class="font-bold text-orange-400">${item.emulatorAjuste || '88080'}</span></div>`
+                    : '';
+                return `
+                    <div class="rounded-xl bg-[#0d1017] border border-gray-800 p-3.5 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-white">${item.device} • <span class="text-orange-400">${item.level}</span></div>
+                                <div class="text-[11px] text-gray-500">${item.time || ''}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="toggleLikeById('${item.id}')" title="Gostei" class="p-1.5 rounded-lg border ${isLiked ? 'border-red-500/40 bg-red-500/20 text-red-400' : 'border-gray-700 bg-gray-800 text-gray-400 hover:text-white'} transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="removeHistoryItem('${item.id}', '${activeTab}')" title="Remover" class="p-1.5 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 hover:text-red-400 hover:border-red-500/40 transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-300 font-medium">${item.specialLabel}: <span class="text-white font-bold">${item.specialValue}</span></div>
+                        ${emuExtra}
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-center text-[11px]">
+                            <div class="rounded-lg bg-gray-900 py-1.5 border border-gray-800"><span class="text-gray-400">Geral:</span> <span class="font-game font-bold text-orange-400">${item.geral}</span></div>
+                            <div class="rounded-lg bg-gray-900 py-1.5 border border-gray-800"><span class="text-gray-400">Red Dot:</span> <span class="font-game font-bold text-orange-400">${item.redDot}</span></div>
+                            <div class="rounded-lg bg-gray-900 py-1.5 border border-gray-800"><span class="text-gray-400">2x:</span> <span class="font-game font-bold text-orange-400">${item.mira2x}</span></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const phoneModels = {
+            iphone: [
+                'iPhone 7', 'iPhone 7 Plus', 'iPhone 8', 'iPhone 8 Plus', 'iPhone X', 'iPhone XR', 'iPhone XS', 'iPhone XS Max',
+                'iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max',
+                'iPhone 12', 'iPhone 12 Mini', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
+                'iPhone 13', 'iPhone 13 Mini', 'iPhone 13 Pro', 'iPhone 13 Pro Max',
+                'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+                'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+                'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max'
+            ],
+            'samsung-a': [
+                'Galaxy A03', 'Galaxy A04', 'Galaxy A05', 'Galaxy A10', 'Galaxy A11', 'Galaxy A12', 'Galaxy A13', 'Galaxy A14', 'Galaxy A15',
+                'Galaxy A20', 'Galaxy A21s', 'Galaxy A22', 'Galaxy A23', 'Galaxy A24', 'Galaxy A25',
+                'Galaxy A30', 'Galaxy A31', 'Galaxy A32', 'Galaxy A33', 'Galaxy A34', 'Galaxy A35',
+                'Galaxy A50', 'Galaxy A51', 'Galaxy A52', 'Galaxy A53', 'Galaxy A54', 'Galaxy A55',
+                'Galaxy A71', 'Galaxy A72', 'Galaxy A73'
+            ],
+            'samsung-s': [
+                'Galaxy S10', 'Galaxy S10e', 'Galaxy S10+',
+                'Galaxy S20', 'Galaxy S20 FE', 'Galaxy S20+', 'Galaxy S20 Ultra',
+                'Galaxy S21', 'Galaxy S21 FE', 'Galaxy S21+', 'Galaxy S21 Ultra',
+                'Galaxy S22', 'Galaxy S22+', 'Galaxy S22 Ultra',
+                'Galaxy S23', 'Galaxy S23 FE', 'Galaxy S23+', 'Galaxy S23 Ultra',
+                'Galaxy S24', 'Galaxy S24 FE', 'Galaxy S24+', 'Galaxy S24 Ultra',
+                'Galaxy S25', 'Galaxy S25+', 'Galaxy S25 Ultra'
+            ],
+            emulator: [
+                'MSI App Player 4.240',
+                'MSI App Player 4.280',
+                'MSI App Player 5.9',
+                'MSI App Player 5.12',
+                'MSI App Player 5.21',
+                'MSI App Player (Atualizado)',
+                'BlueStacks 4.240',
+                'BlueStacks 4.280',
+                'BlueStacks 5.9',
+                'BlueStacks 5.12',
+                'BlueStacks 5.21',
+                'BlueStacks (Atualizado)'
+            ]
+        };
+
+        function populateSpecModels() {
+            const select = document.getElementById('spec-model-select');
+            const label = document.getElementById('spec-model-label');
+            if (!select) return;
+            if (label) {
+                label.textContent = specBrand === 'emulator'
+                    ? '2. Selecione a versão do emulador (MSI ou BlueStacks)'
+                    : '2. Selecione o modelo do celular';
+            }
+            const list = phoneModels[specBrand] || [];
+            select.innerHTML = list.map(model => `<option value="${model}">${model}</option>`).join('');
+        }
+
+        function selectSpecBrand(brand) {
+            specBrand = brand;
+            ['iphone', 'samsung-a', 'samsung-s', 'emulator'].forEach(b => {
+                const btn = document.getElementById('spec-brand-' + b);
+                if (!btn) return;
+                if (b === brand) {
+                    btn.className = 'p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer';
+                } else {
+                    btn.className = 'p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer';
+                }
+            });
+            populateSpecModels();
+        }
+
+        function selectSpecLevel(level) {
+            specLevel = level;
+            ['alta', 'media', 'baixa'].forEach(l => {
+                const btn = document.getElementById('spec-lvl-' + l);
+                const sub = btn.querySelector('div:last-child');
+                if (l === level) {
+                    btn.className = 'p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-white font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer';
+                    sub.className = 'text-[11px] text-orange-300 mt-0.5';
+                } else {
+                    btn.className = 'p-3 rounded-xl border-2 border-gray-700 bg-gray-800/40 text-gray-300 hover:border-gray-500 font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer';
+                    sub.className = 'text-[11px] text-gray-400 mt-0.5';
+                }
+            });
+        }
+
+        function updateLikeSpecButton() {
+            const btn = document.getElementById('spec-like-btn');
+            const icon = document.getElementById('spec-like-icon');
+            const text = document.getElementById('spec-like-text');
+            if (!btn || !lastSpecGenerated || !currentUser) {
+                if (btn) {
+                    btn.className = 'w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                    if (icon) {
+                        icon.setAttribute('fill', 'none');
+                        icon.setAttribute('class', 'w-4 h-4 text-gray-400');
+                    }
+                    if (text) text.textContent = 'Gostei';
+                }
+                return;
+            }
+            const data = loadUserData(currentUser);
+            const isLiked = data.liked.some(item => item.id === lastSpecGenerated.id);
+            if (isLiked) {
+                btn.className = 'w-full py-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                if (icon) {
+                    icon.setAttribute('fill', 'currentColor');
+                    icon.setAttribute('class', 'w-4 h-4 text-red-500');
+                }
+                if (text) text.textContent = 'Salvo em Gostei';
+            } else {
+                btn.className = 'w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer';
+                if (icon) {
+                    icon.setAttribute('fill', 'none');
+                    icon.setAttribute('class', 'w-4 h-4 text-gray-400');
+                }
+                if (text) text.textContent = 'Gostei';
+            }
+        }
+
+        function toggleLikeSpecCurrent() {
+            if (!lastSpecGenerated) return;
+            if (!currentUser) {
+                showToast('Faça login com seu nome para salvar em Gostei!', true);
+                document.getElementById('username-input').focus();
+                return;
+            }
+            toggleLikeById(lastSpecGenerated.id);
+            updateLikeSpecButton();
+        }
+
+        function generateSpecSensitivity() {
+            const select = document.getElementById('spec-model-select');
+            const modelName = select ? select.value : 'Modelo';
+
+            let minSensi = 150, maxSensi = 200;
+            if (specLevel === 'media') {
+                minSensi = 100; maxSensi = 150;
+            } else if (specLevel === 'baixa') {
+                minSensi = 60; maxSensi = 130;
+            }
+
+            let geral = randInt(minSensi, maxSensi);
+            let redDot = randInt(minSensi, maxSensi);
+            let mira2x = randInt(minSensi, maxSensi);
+
+            let specialLabel = '';
+            let specialValue = '';
+            let specialDesc = '';
+            let emulatorDpi = null;
+            let emulatorAjuste = null;
+            const specEmulatorExtraBox = document.getElementById('spec-emulator-extra-box');
+
+            if (specBrand === 'iphone') {
+                if (specEmulatorExtraBox) specEmulatorExtraBox.classList.add('hidden');
+                specialLabel = `Velocidade do Cursor e Ciclos (${modelName})`;
+                specialDesc = 'Ajustes > Acessibilidade > Controle Assistivo > Cursor Móvel e Ciclos.';
+                const modos = ['Refinado', 'Individual', 'Preciso'];
+                const modo = modos[Math.floor(Math.random() * modos.length)];
+                if (specLevel === 'alta') {
+                    specialValue = `Cursor: ${randInt(90, 120)} (${modo}) | Ciclos: ${randInt(6, 10)}`;
+                } else if (specLevel === 'media') {
+                    specialValue = `Cursor: ${randInt(60, 89)} (${modo}) | Ciclos: ${randInt(3, 6)}`;
+                } else {
+                    specialValue = `Cursor: ${randInt(31, 59)} (${modo}) | Ciclos: ${randInt(1, 3)}`;
+                }
+            } else if (specBrand === 'samsung-a') {
+                if (specEmulatorExtraBox) specEmulatorExtraBox.classList.add('hidden');
+                specialLabel = `DPI Recomendada (${modelName})`;
+                specialDesc = 'Otimizada para a tela e sensibilidade ao toque da linha Samsung A.';
+                if (specLevel === 'alta') {
+                    specialValue = randInt(680, 960) + ' DPI';
+                } else if (specLevel === 'media') {
+                    specialValue = randInt(520, 670) + ' DPI';
+                } else {
+                    specialValue = randInt(411, 510) + ' DPI';
+                }
+            } else if (specBrand === 'samsung-s') {
+                if (specEmulatorExtraBox) specEmulatorExtraBox.classList.add('hidden');
+                specialLabel = `DPI Recomendada (${modelName})`;
+                specialDesc = 'Otimizada para telas de alta taxa de atualização da linha Samsung S.';
+                if (specLevel === 'alta') {
+                    specialValue = randInt(620, 880) + ' DPI';
+                } else if (specLevel === 'media') {
+                    specialValue = randInt(480, 610) + ' DPI';
+                } else {
+                    specialValue = randInt(390, 470) + ' DPI';
+                }
+            } else {
+                // Emulador específico (MSI / BlueStacks): sensibilidades no jogo sempre 0
+                geral = 0;
+                redDot = 0;
+                mira2x = 0;
+
+                const emuDpis = [240, 320, 440, 480];
+                emulatorDpi = emuDpis[Math.floor(Math.random() * emuDpis.length)];
+                emulatorAjuste = '88080';
+
+                if (specEmulatorExtraBox) {
+                    specEmulatorExtraBox.classList.remove('hidden');
+                    document.getElementById('spec-emulator-extra-title').textContent = `Configuração do ${modelName}`;
+                    document.getElementById('spec-emulator-dpi-value').textContent = emulatorDpi;
+                    document.getElementById('spec-emulator-ajuste-value').textContent = emulatorAjuste;
+                }
+
+                specialLabel = `DPI do Mouse (PC) | Eixos X e Y (${modelName})`;
+                if (specLevel === 'alta') {
+                    const dpis = [800, 1000, 1200, 1600];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (2.60 - 1.90) + 1.90).toFixed(2);
+                    const y = (Math.random() * (1.20 - 0.85) + 0.85).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Puxada rápida e alta resposta no mouse.';
+                } else if (specLevel === 'media') {
+                    const dpis = [600, 800, 1000];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (1.90 - 1.40) + 1.40).toFixed(2);
+                    const y = (Math.random() * (0.85 - 0.55) + 0.55).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Equilíbrio entre movimentação e capa.';
+                } else {
+                    const dpis = [400, 600, 800];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (1.80 - 1.20) + 1.20).toFixed(2);
+                    const y = (Math.random() * (0.55 - 0.35) + 0.35).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Eixo X confortável para girar pros lados e Eixo Y leve para puxar capa.';
+                }
+            }
+
+            const levelNames = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+            document.getElementById('spec-result-badge').textContent = `${modelName} • ${levelNames[specLevel]}`;
+            document.getElementById('spec-special-label').textContent = specialLabel;
+            document.getElementById('spec-special-value').textContent = specialValue;
+            document.getElementById('spec-special-desc').textContent = specialDesc;
+            document.getElementById('spec-val-geral').textContent = geral;
+            document.getElementById('spec-val-reddot').textContent = redDot;
+            document.getElementById('spec-val-2x').textContent = mira2x;
+
+            document.getElementById('spec-result-box').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('spec-bar-geral').style.width = `${(geral / 200) * 100}%`;
+                document.getElementById('spec-bar-reddot').style.width = `${(redDot / 200) * 100}%`;
+                document.getElementById('spec-bar-2x').style.width = `${(mira2x / 200) * 100}%`;
+            }, 50);
+
+            lastSpecGenerated = {
+                id: 'spec_' + Date.now().toString() + Math.floor(Math.random() * 1000),
+                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                deviceKey: specBrand === 'iphone' ? 'ios' : (specBrand === 'emulator' ? 'emulator' : 'android'),
+                device: modelName,
+                level: levelNames[specLevel],
+                specialLabel,
+                specialValue,
+                emulatorDpi,
+                emulatorAjuste,
+                geral,
+                redDot,
+                mira2x
+            };
+
+            if (currentUser) {
+                const data = loadUserData(currentUser);
+                data.history.unshift(lastSpecGenerated);
+                saveUserData(currentUser, data);
+                renderHistory();
+            }
+            updateLikeSpecButton();
+        }
+
+        function copySpecSensitivity() {
+            if (!lastSpecGenerated) return;
+            const lines = [
+                '🔥 MINHA SENSI FREE FIRE 🔥',
+                `Aparelho: ${lastSpecGenerated.device}`,
+                `Nível: ${lastSpecGenerated.level}`,
+                `${lastSpecGenerated.specialLabel}: ${lastSpecGenerated.specialValue}`
+            ];
+            if (lastSpecGenerated.deviceKey === 'emulator') {
+                lines.push(`DPI do Emulador: ${lastSpecGenerated.emulatorDpi}`);
+                lines.push(`Ajuste do Emulador: ${lastSpecGenerated.emulatorAjuste}`);
+            }
+            lines.push(`Geral: ${lastSpecGenerated.geral}`);
+            lines.push(`Ponto Vermelho (Red Dot): ${lastSpecGenerated.redDot}`);
+            lines.push(`Mira 2x: ${lastSpecGenerated.mira2x}`);
+            const textarea = document.createElement('textarea');
+            textarea.value = lines.join('\n');
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Sensibilidade do modelo copiada!');
+        }
+        function generateSensitivity() {
+            let minSensi = 150;
+            let maxSensi = 200;
+
+            if (currentLevel === 'alta') {
+                minSensi = 150;
+                maxSensi = 200;
+            } else if (currentLevel === 'media') {
+                minSensi = 100;
+                maxSensi = 150;
+            } else {
+                // Baixa: 60 até 130
+                minSensi = 60;
+                maxSensi = 130;
+            }
+
+            let geral = randInt(minSensi, maxSensi);
+            let redDot = randInt(minSensi, maxSensi);
+            let mira2x = randInt(minSensi, maxSensi);
+
+            let specialLabel = '';
+            let specialValue = '';
+            let specialDesc = '';
+            let emulatorDpi = null;
+            let emulatorAjuste = null;
+            const emulatorExtraBox = document.getElementById('emulator-extra-box');
+
+            if (currentDevice === 'android') {
+                if (emulatorExtraBox) emulatorExtraBox.classList.add('hidden');
+                specialLabel = 'DPI Recomendada (Android)';
+                specialDesc = 'Configure nas opções do desenvolvedor do seu celular.';
+                if (currentLevel === 'alta') {
+                    specialValue = randInt(680, 960) + ' DPI';
+                } else if (currentLevel === 'media') {
+                    specialValue = randInt(520, 670) + ' DPI';
+                } else {
+                    specialValue = randInt(411, 510) + ' DPI';
+                }
+            } else if (currentDevice === 'ios') {
+                if (emulatorExtraBox) emulatorExtraBox.classList.add('hidden');
+                specialLabel = 'Velocidade do Cursor Móvel e Ciclos (iPhone)';
+                specialDesc = 'Ajustes > Acessibilidade > Controle Assistivo > Cursor Móvel e Ciclos.';
+                const modos = ['Refinado', 'Individual', 'Preciso'];
+                const modo = modos[Math.floor(Math.random() * modos.length)];
+                if (currentLevel === 'alta') {
+                    specialValue = `Cursor: ${randInt(90, 120)} (${modo}) | Ciclos: ${randInt(6, 10)}`;
+                } else if (currentLevel === 'media') {
+                    specialValue = `Cursor: ${randInt(60, 89)} (${modo}) | Ciclos: ${randInt(3, 6)}`;
+                } else {
+                    specialValue = `Cursor: ${randInt(31, 59)} (${modo}) | Ciclos: ${randInt(1, 3)}`;
+                }
+            } else {
+                // Emulador (PC): sensibilidades no jogo sempre 0
+                geral = 0;
+                redDot = 0;
+                mira2x = 0;
+
+                const emuDpis = [240, 320, 440, 480];
+                emulatorDpi = emuDpis[Math.floor(Math.random() * emuDpis.length)];
+                emulatorAjuste = '88080';
+
+                if (emulatorExtraBox) {
+                    emulatorExtraBox.classList.remove('hidden');
+                    document.getElementById('emulator-dpi-value').textContent = emulatorDpi;
+                    document.getElementById('emulator-ajuste-value').textContent = emulatorAjuste;
+                }
+
+                specialLabel = 'DPI do Mouse (PC) | Eixos X e Y';
+                if (currentLevel === 'alta') {
+                    const dpis = [800, 1000, 1200, 1600];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (2.60 - 1.90) + 1.90).toFixed(2);
+                    const y = (Math.random() * (1.20 - 0.85) + 0.85).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Puxada rápida e alta resposta no mouse.';
+                } else if (currentLevel === 'media') {
+                    const dpis = [600, 800, 1000];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (1.90 - 1.40) + 1.40).toFixed(2);
+                    const y = (Math.random() * (0.85 - 0.55) + 0.55).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Equilíbrio entre movimentação e capa.';
+                } else {
+                    const dpis = [400, 600, 800];
+                    const dpi = dpis[Math.floor(Math.random() * dpis.length)];
+                    const x = (Math.random() * (1.80 - 1.20) + 1.20).toFixed(2);
+                    const y = (Math.random() * (0.55 - 0.35) + 0.35).toFixed(2);
+                    specialValue = `${dpi} DPI  |  X: ${x}  |  Y: ${y}`;
+                    specialDesc = 'Sensibilidade no jogo em 0. Eixo X confortável para girar pros lados e Eixo Y leve para puxar capa.';
+                }
+            }
+
+            // Atualizar UI
+            const deviceNames = {
+                android: 'Android',
+                ios: 'iPhone (iOS)',
+                emulator: 'Emulador (PC)'
+            };
+            const levelNames = {
+                alta: 'Alta',
+                media: 'Média',
+                baixa: 'Baixa'
+            };
+
+            document.getElementById('result-badge').textContent = `${deviceNames[currentDevice]} • ${levelNames[currentLevel]}`;
+            document.getElementById('special-label').textContent = specialLabel;
+            document.getElementById('special-value').textContent = specialValue;
+            document.getElementById('special-desc').textContent = specialDesc;
+
+            document.getElementById('val-geral').textContent = geral;
+            document.getElementById('val-reddot').textContent = redDot;
+            document.getElementById('val-2x').textContent = mira2x;
+
+            // Mostrar caixa de resultado antes de animar as barras
+            document.getElementById('result-box').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('bar-geral').style.width = `${(geral / 200) * 100}%`;
+                document.getElementById('bar-reddot').style.width = `${(redDot / 200) * 100}%`;
+                document.getElementById('bar-2x').style.width = `${(mira2x / 200) * 100}%`;
+            }, 50);
+
+            lastGenerated = {
+                id: 'gen_' + Date.now().toString() + Math.floor(Math.random() * 1000),
+                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                deviceKey: currentDevice,
+                device: deviceNames[currentDevice],
+                level: levelNames[currentLevel],
+                specialLabel,
+                specialValue,
+                emulatorDpi,
+                emulatorAjuste,
+                geral,
+                redDot,
+                mira2x
+            };
+
+            if (currentUser) {
+                const data = loadUserData(currentUser);
+                data.history.unshift(lastGenerated);
+                saveUserData(currentUser, data);
+                renderHistory();
+            }
+            updateLikeCurrentButton();
+        }
+
+        function copySensitivity() {
+            if (!lastGenerated) return;
+
+            const lines = [
+                '🔥 MINHA SENSI FREE FIRE 🔥',
+                `Dispositivo: ${lastGenerated.device}`,
+                `Nível: ${lastGenerated.level}`,
+                `${lastGenerated.specialLabel}: ${lastGenerated.specialValue}`
+            ];
+            if (lastGenerated.deviceKey === 'emulator') {
+                lines.push(`DPI do Emulador: ${lastGenerated.emulatorDpi}`);
+                lines.push(`Ajuste do Emulador: ${lastGenerated.emulatorAjuste}`);
+            }
+            lines.push(`Geral: ${lastGenerated.geral}`);
+            lines.push(`Ponto Vermelho (Red Dot): ${lastGenerated.redDot}`);
+            lines.push(`Mira 2x: ${lastGenerated.mira2x}`);
+
+            const textarea = document.createElement('textarea');
+            textarea.value = lines.join('\n');
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast('Sensibilidade copiada com sucesso!');
+        }
+
+        // Restaura usuário logado automaticamente ao abrir o site
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('sensi_ff_current_user');
+            if (savedUser) {
+                currentUser = savedUser;
+            }
+            populateSpecModels();
+            updateLoginUI();
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
